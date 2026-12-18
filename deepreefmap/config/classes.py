@@ -116,11 +116,17 @@ def _packaged_classes_resource(classes_path: Path):
 
 
 def _read_classes_text(classes_path: Path) -> str:
+    return read_classes_bytes(classes_path).decode()
+
+
+def read_classes_bytes(path: Path | str) -> bytes:
+    """Bytes of a classes YAML on disk, else of the packaged copy."""
+    classes_path = Path(path)
     if classes_path.exists():
-        return classes_path.read_text()
+        return classes_path.read_bytes()
     resource = _packaged_classes_resource(classes_path)
     if resource is not None:
-        return resource.read_text()
+        return resource.read_bytes()
     raise FileNotFoundError(f"Classes config not found: {classes_path}")
 
 

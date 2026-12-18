@@ -132,3 +132,25 @@ def test_load_mapping_result_roundtrip(tmp_path: Path) -> None:
 
 def test_load_mapping_result_returns_none_when_missing(tmp_path: Path) -> None:
     assert resume_mod.load_mapping_result(tmp_path) is None
+
+
+def test_preprocess_key_reads_the_packaged_classes_from_another_directory(
+    fake_video: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # An installed package has no configs/ directory in the working directory.
+    # The key must then use the packaged copy, as load_classes does.
+    from deepreefmap.config.classes import DEFAULT_CLASSES_PATH
+
+    work_dir = tmp_path / "work"
+    work_dir.mkdir()
+    monkeypatch.chdir(work_dir)
+    key = resume_mod.preprocess_key(
+        video_paths=[fake_video],
+        fps=10,
+        begin_s=None,
+        end_s=None,
+        camera_profile_name="cam-a",
+        segmentation_name="seg-a",
+        classes_path=DEFAULT_CLASSES_PATH,
+    )
+    assert isinstance(key, str) and key
